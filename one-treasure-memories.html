@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE TREASURE: Ruang Kenangan</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Lora:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0b2a3f;--deep:#06151f;--paper:#f3e2b8;--ink:#3a2a14;--gold:#e8b54a;--coral:#d9503f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% 120%,#14486b,var(--sea) 55%,var(--deep)) fixed;color:var(--paper);font-family:Lora,Georgia,serif;min-height:100vh}
+main{max-width:960px;margin:0 auto;padding:20px 14px 80px}
+h1,h2{font-family:'Pirata One',serif;font-weight:400;margin:0;color:var(--gold)}h1{font-size:clamp(2rem,7vw,3.2rem);text-align:center}h2{font-size:1.7rem;margin-bottom:8px}
+.lead{text-align:center;margin:4px 0 14px;opacity:.9}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+.tab,.btn{font:600 .95rem Lora,serif;border-radius:6px;padding:.6rem 1rem;cursor:pointer;border:2px solid var(--gold);background:transparent;color:var(--paper)}
+.tab.on,.btn{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #9a6f1c}.btn:active{transform:translateY(2px)}.btn.g{background:transparent;color:var(--paper);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.panel{background:#06151fb8;border:2px solid #e8b54a55;border-radius:10px;padding:18px}
+.note{font-size:.9rem;opacity:.8;margin:6px 0}
+.chk{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:12px;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px}
+.pol{background:#fffaf0;padding:8px 8px 26px;box-shadow:0 6px 14px #0008;cursor:pointer;transform:rotate(var(--r));position:relative;color:var(--ink);animation:pop .5s both;animation-delay:calc(var(--i)*70ms)}
+.pol:hover{transform:rotate(0) scale(1.05)}
+@keyframes pop{from{opacity:0;transform:scale(.4) rotate(120deg)}}
+.ph{aspect-ratio:1;background:linear-gradient(135deg,#e6c98a,#c98f6a);display:flex;align-items:center;justify-content:center;text-align:center;font:500 .95rem Caveat,cursive;overflow:hidden;white-space:pre-line;padding:6px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.pol small{position:absolute;bottom:5px;left:0;right:0;text-align:center;font:500 .95rem Caveat,cursive}
+.lock{filter:grayscale(1);opacity:.45;cursor:not-allowed}
+#lb{position:fixed;inset:0;background:#000d;z-index:60;display:none;align-items:center;justify-content:center;flex-direction:column;padding:20px;text-align:center;gap:12px}
+#lb.on{display:flex}#lb .pol{width:min(88vw,460px);animation:none;transform:none;cursor:default}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;margin-bottom:14px;line-height:1.6}
+.card h3{font:400 1.5rem 'Pirata One',serif;margin:0 0 4px;color:#8a3b1e}
+.frame{aspect-ratio:16/9;background:#000;border:8px solid #1a0f06;box-shadow:0 0 0 3px var(--gold);position:relative;max-width:640px;margin:8px auto}
+.frame video{width:100%;height:100%}.frame .ph{position:absolute;inset:0;background:none;color:var(--paper);pointer-events:none;font-size:1.2rem}
+.pl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.art{width:78px;height:78px;border-radius:8px;background:linear-gradient(135deg,#8a3b1e,#e8b54a);display:flex;align-items:center;justify-content:center;font-size:2rem;flex:none}
+.bars{display:flex;align-items:flex-end;gap:3px;height:44px;flex:1;min-width:140px;cursor:pointer}
+.bars i{flex:1;background:#8a3b1e55;border-radius:2px;min-width:3px;transition:height .12s}.bars i.f{background:#8a3b1e}
+.prog{width:100%;height:8px;background:#8a3b1e33;border-radius:4px;cursor:pointer;margin-top:10px}.prog b{display:block;height:100%;width:0;background:#8a3b1e;border-radius:4px}
+.frg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;max-width:420px;margin:12px auto}
+.frg div{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;border:2px dashed #e8b54a66;font:1.4rem 'Pirata One',serif;color:#e8b54a99}
+.frg .y{background:var(--gold);color:var(--ink);border:2px solid #9a6f1c;animation:pop .5s both;animation-delay:calc(var(--i)*60ms)}
+textarea{width:100%;min-height:110px;border-radius:8px;border:2px solid var(--gold);background:#fffaf0;color:var(--ink);font:1rem Lora,serif;padding:10px;resize:vertical}
+.jar{position:relative;width:200px;height:240px;margin:20px auto}
+.jar svg{width:100%;height:100%}
+.bt{position:absolute;font-size:1.6rem;cursor:pointer;background:none;border:0;padding:0;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -5px}}
+.drop{position:absolute;left:50%;top:-60px;font-size:2rem;animation:drop 1.4s ease-in forwards;z-index:3}
+@keyframes drop{to{top:150px;rotate:200deg;opacity:.4}}
+.wl{max-width:560px;margin:0 auto}.wl .card{margin-bottom:8px;padding:10px 14px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:#000c;padding:9px 16px;border-radius:20px;font-size:.9rem;z-index:70;display:none}
+@media (prefers-reduced-motion:reduce){.pol,.frg .y,.bt{animation:none}}
+</style>
+</head>
+<body>
+<!-- ============ EDIT DI SINI ============ -->
+<script>
+const CONFIG={
+  finalPage:"one-treasure-final.html",
+  wishPrompts:["Apa hal yang paling ingin kamu lakukan bersamaku?","Ke mana kamu ingin kita pergi suatu hari nanti?","Apa impian yang ingin kamu capai?","Apa harapanmu untuk hubungan kita?","Apa hal yang ingin kita wujudkan bersama?","Apa yang ingin kamu katakan kepada kita di masa depan?"],
+  futureLetterPrompt:"Jika kita membaca surat ini satu tahun lagi, apa yang ingin kamu sampaikan kepada kita?",
+  // quest = id quest yang membuka kenangan ini (lihat daftar quest di game). type: photo | video | song | voice | letter
+  memories:[
+    {quest:"q2",type:"photo",title:"Singing in the Rain",date:"[tanggal]",caption:"[caption foto]",story:"[Cerita di balik foto]",src:"assets/images/memories/hujan-01.webp"},
+    {quest:"q2",type:"song",title:"Hujan",artist:"Utopia",lyric:"[Tulis lirik original buatanmu atau kutipan sangat pendek]",src:"assets/audio/music/hujan.mp3"},
+    {quest:"q2",type:"letter",title:"Surat Hujan",text:"[Tulis suratmu di sini.\nBaris baru dengan Enter.]"},
+    {quest:"q2",type:"voice",title:"Pesan Suaramu",src:"assets/audio/voice/voice-q02.mp3"},
+    {quest:"q4",type:"photo",title:"The Black Cat",date:"[tanggal]",caption:"[caption foto]",story:"[Cerita di balik foto]",src:"assets/images/memories/kucing-hitam.webp"},
+    {quest:"q5",type:"photo",title:"The Orange Cat",date:"[tanggal]",caption:"[caption foto]",story:"[Cerita di balik foto]",src:"assets/images/memories/kucing-oren.webp"},
+    {quest:"q7",type:"photo",title:"Formadiksi",date:"[tanggal]",caption:"[caption foto]",story:"[Cerita di balik foto]",src:"assets/images/memories/formadiksi.webp"},
+    {quest:"q10",type:"photo",title:"Pret dan Kita",date:"[tanggal]",caption:"[caption foto]",story:"[Cerita di balik foto]",src:"assets/images/memories/pret.webp"},
+    {quest:"q11",type:"video",title:"Makan Bersama",caption:"[Ganti dengan caption video]",src:"assets/videos/memories/makan-bersama.mp4"},
+    {quest:"q11",type:"letter",title:"Surat Makan Malam",text:"[Tulis suratmu di sini.]"}
+  ]
+};
+</script>
+<!-- ======================================= -->
+<main>
+  <h1>Ruang Kenangan</h1>
+  <p class="lead">Semua yang sudah kamu temukan di sepanjang pelayaran.</p>
+  <label class="chk"><input type="checkbox" id="all"> Buka semua (mode uji)</label>
+  <nav id="nav"></nav>
+  <section class="panel" id="v" aria-live="polite"></section>
+</main>
+<div id="lb"></div><div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),C=CONFIG;
+const ST={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const fmt=d=>new Date(d).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"});
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2800)}
+function done(){try{return JSON.parse(ST.get("ot_game")||"{}").done||[]}catch(e){return[]}}
+const open_=m=>$("#all").checked||done().includes(m.quest);
+const TABS=[["photo","Foto"],["video","Video"],["song","Lagu"],["voice","Suara"],["letter","Surat"],["frag","Fragmen"],["wish","Wish Jar"],["future","Surat Masa Depan"]];
+let tab="photo";
+TABS.forEach(([k,n])=>{const b=E("button","tab",n);b.dataset.k=k;b.onclick=()=>{tab=k;draw()};$("#nav").appendChild(b)});
+$("#all").onchange=draw;
+
+function ph(src,label){const d=E("div","ph",esc(label));const im=new Image();im.alt="";im.onload=()=>{d.textContent="";d.appendChild(im)};im.src=src;return d}
+function audioBox(m,kind){const a=new Audio();a.preload="none";a.src=m.src;let ok=true;a.onerror=()=>{ok=false;toast("File audio belum ada: "+m.src)};
+  const wrap=E("div","pl");const btn=E("button","btn","▶");btn.setAttribute("aria-label","Putar");
+  const bars=E("div","bars");const N=kind==="voice"?40:20;for(let i=0;i<N;i++){const b=E("i");b.style.height=(kind==="voice"?20+Math.abs(Math.sin(i*1.7)*70+Math.cos(i*.6)*20):15)+"%";bars.appendChild(b)}
+  const dur=E("small",null,"0:00");const rp=E("button","btn g","↺");rp.setAttribute("aria-label","Ulang");
+  wrap.append(btn,bars,dur,rp);let raf=0;
+  const t2=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+  function tick(){const bs=bars.children;if(kind==="voice"){const p=a.duration?a.currentTime/a.duration:0;[...bs].forEach((b,i)=>b.classList.toggle("f",i/N<p))}else[...bs].forEach(b=>b.style.height=(a.paused?15:20+Math.random()*75)+"%");dur.textContent=t2(a.currentTime)+(a.duration?" / "+t2(a.duration):"");const pr=wrap.nextSibling;if(pr&&pr.firstChild)pr.firstChild.style.width=(a.duration?a.currentTime/a.duration*100:0)+"%";raf=a.paused?0:setTimeout(tick,kind==="voice"?250:130)}
+  btn.onclick=()=>{if(a.paused){a.play().then(()=>{btn.textContent="❚❚";tick()}).catch(()=>toast("Audio belum bisa diputar. Cek file-nya."))}else{a.pause();btn.textContent="▶"}};
+  rp.onclick=()=>{a.currentTime=0;a.play().then(()=>{btn.textContent="❚❚";tick()}).catch(()=>{})};
+  a.onended=()=>{btn.textContent="▶";tick()};
+  bars.onclick=e=>{if(a.duration){const r=bars.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*a.duration;tick()}};
+  const prog=E("div","prog","<b></b>");prog.onclick=e=>{if(a.duration){const r=prog.getBoundingClientRect();a.currentTime=(e.clientX-r.left)/r.width*a.duration;tick()}};
+  const box=E("div");box.append(wrap,prog);return box}
+
+function zoom(m){const lb=$("#lb");lb.innerHTML="";const p=E("div","pol");p.append(ph(m.src,"Foto belum ada\nganti aku"));p.append(E("p",null,`<b>${esc(m.title)}</b><br>${esc(m.caption||"")}<br><small style="position:static">${esc(m.date||"")}</small><br><em>${esc(m.story||"")}</em>`));
+  const x=E("button","btn","Tutup");x.onclick=()=>lb.classList.remove("on");lb.append(p,x);lb.classList.add("on")}
+$("#lb").onclick=e=>{if(e.target.id==="lb")e.target.classList.remove("on")};
+
+function wishes(){try{return JSON.parse(ST.get("ot_wishes")||"[]")}catch(e){return[]}}
+
+function draw(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.k===tab));const v=$("#v");v.innerHTML="";const ms=C.memories.filter(m=>m.type===tab);
+  if(["photo","video","song","voice","letter"].includes(tab)){
+    if(!ms.length)return v.append(E("p","note","Belum ada data untuk bagian ini."));
+    if(!ms.some(open_))v.append(E("p","note","Belum ada yang terbuka. Selesaikan quest di game, atau centang mode uji di atas."));
+    if(tab==="photo"){const g=E("div","grid");ms.forEach((m,i)=>{const o=open_(m),p=E("div","pol"+(o?"":" lock"));p.style.setProperty("--r",((i*37)%9-4)+"deg");p.style.setProperty("--i",i);
+        p.append(o?ph(m.src,"Foto "+(i+1)+"\nganti aku"):E("div","ph","🔒"));p.append(E("small",null,o?esc(m.title):"Terkunci"));if(o)p.onclick=()=>zoom(m);g.append(p)});v.append(g)}
+    else ms.forEach(m=>{const o=open_(m),c=E("div","card"),h=E("h3",null,esc(m.title)+(o?"":" 🔒"));c.append(h);if(!o){c.style.opacity=.5;return v.append(c)}
+      if(tab==="video"){const f=E("div","frame"),vd=E("video");vd.controls=true;vd.playsInline=true;vd.preload="none";vd.src=m.src;const p=E("div","ph",esc(m.caption)+"\n(video belum ditambahkan)");vd.onloadeddata=()=>p.style.display="none";f.append(vd,p);c.append(f,E("p","note",esc(m.caption)))}
+      if(tab==="song"){const r=E("div","pl");r.append(E("div","art","🎵"),E("div",null,`<b>${esc(m.title)}</b><br>${esc(m.artist||"")}`));c.append(r,audioBox(m,"song"),E("p",null,`<i>${esc(m.lyric||"")}</i>`))}
+      if(tab==="voice")c.append(audioBox(m,"voice"));
+      if(tab==="letter")c.append(E("p",null,esc(m.text).replace(/\n/g,"<br>")));
+      v.append(c)})}
+  if(tab==="frag"){const n=Math.min(15,done().length||($("#all").checked?15:0));v.append(E("h2",null,`Fragmen ${n}/15`));const g=E("div","frg");for(let i=1;i<=15;i++){const d=E("div",i<=n?"y":"",i<=n?"✦":i);d.style.setProperty("--i",i);g.append(d)}v.append(g);
+    if(n>=15){const a=E("a","btn","Buka Peti Terakhir");a.href=C.finalPage;a.style.textDecoration="none";a.style.display="inline-block";v.append(a)}else v.append(E("p","note","Kumpulkan 15 fragmen untuk membuka peti terakhir."))}
+  if(tab==="wish")drawWish(v);
+  if(tab==="future")drawFuture(v)}
+
+let wi=0;
+function drawWish(v){v.append(E("h2",null,"Our Future Wishes"));const q=E("p",null,"<b></b>");q.firstChild.textContent=C.wishPrompts[wi%C.wishPrompts.length];
+  const nx=E("button","btn g","Pertanyaan lain");nx.onclick=()=>{wi++;q.firstChild.textContent=C.wishPrompts[wi%C.wishPrompts.length]};
+  const ta=E("textarea");ta.placeholder="Tulis harapanmu di sini...";ta.maxLength=600;const sb=E("button","btn","Submit Wish");
+  const jar=E("div","jar",`<svg viewBox="0 0 200 240"><path d="M60 30h80v22q40 16 40 60v90q0 28-30 28H50q-30 0-30-28v-90q0-44 40-60z" fill="#9fe3ef33" stroke="#e8b54a" stroke-width="4"/><rect x="55" y="14" width="90" height="18" rx="5" fill="#8a3b1e" stroke="#e8b54a" stroke-width="3"/></svg>`);
+  const list=E("div","wl");
+  function renderJar(){jar.querySelectorAll(".bt").forEach(b=>b.remove());list.innerHTML="";const w=wishes();w.slice(-9).forEach((x,i)=>{const b=E("button","bt","🍾");b.style.left=(38+(i%3)*40)+"px";b.style.top=(150-Math.floor(i/3)*38)+"px";b.style.animationDelay=-i*.5+"s";b.setAttribute("aria-label","Baca wish");b.onclick=()=>toast(x.text.slice(0,120));jar.append(b)});
+    w.slice().reverse().forEach(x=>list.append(E("div","card",`<small>${fmt(x.date)}</small><br>${esc(x.text).replace(/\n/g,"<br>")}`)));if(!w.length)list.append(E("p","note","Wish Jar masih kosong."))}
+  sb.onclick=()=>{const t=ta.value.trim();if(!t)return toast("Tulis dulu harapanmu.");const d=E("div","drop","🍾");jar.append(d);sb.disabled=true;
+    setTimeout(()=>{const w=wishes();w.push({text:t,prompt:q.firstChild.textContent,date:Date.now()});ST.set("ot_wishes",JSON.stringify(w));d.remove();ta.value="";sb.disabled=false;renderJar();toast("Wish tersimpan di toples ✦")},1300)};
+  const ex=E("button","btn g","Unduh semua wish (.txt)");ex.onclick=()=>{const w=wishes();if(!w.length)return toast("Belum ada wish.");const b=new Blob([w.map(x=>fmt(x.date)+"\n"+x.prompt+"\n"+x.text).join("\n\n---\n\n")],{type:"text/plain"});const a=E("a");a.href=URL.createObjectURL(b);a.download="our-future-wishes.txt";a.click()};
+  const r=E("div");r.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px";r.append(sb,nx,ex);v.append(q,ta,r,jar,list);renderJar()}
+
+function drawFuture(v){v.append(E("h2",null,"Letter to Our Future Self"),E("p",null,esc(C.futureLetterPrompt)));let L={};try{L=JSON.parse(ST.get("ot_letter")||"{}")}catch(e){}
+  const ta=E("textarea");ta.style.minHeight="200px";ta.value=L.text||"";const sb=E("button","btn","Simpan surat"),info=E("p","note",L.date?"Terakhir disimpan: "+fmt(L.date):"");
+  sb.onclick=()=>{const t=ta.value.trim();if(!t)return toast("Suratnya masih kosong.");ST.set("ot_letter",JSON.stringify({text:t,date:Date.now()}));info.textContent="Terakhir disimpan: "+fmt(Date.now());toast("Surat tersimpan ✦")};
+  v.append(ta,sb,info)}
+draw();
+</script>
+</body>
+</html>
