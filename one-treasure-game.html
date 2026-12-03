@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE TREASURE</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0b2a3f;--deep:#06151f;--paper:#f3e2b8;--ink:#3a2a14;--gold:#e8b54a;--coral:#d9503f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--deep);color:var(--paper);font-family:Lora,Georgia,serif;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}
+#w{position:relative;width:min(100vw,calc((100vh - 8px)*1.6),960px);aspect-ratio:8/5;background:var(--sea);overflow:hidden;font-size:clamp(11px,1.7vw,16px)}
+canvas{width:100%;height:100%;display:block}
+.ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.2em;text-align:center;padding:4%;background:#06151fcc}
+.ov.on{display:flex}
+h1,h2{font-family:'Pirata One',serif;font-weight:400;margin:0;color:var(--gold)}
+h1{font-size:4.2em}h2{font-size:2.4em}
+.btn{font:600 1.1em Lora,serif;background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:.7em 1.3em;cursor:pointer;box-shadow:0 4px 0 #9a6f1c;min-width:11em}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6f1c}.btn.g{background:transparent;color:var(--paper);border:2px solid var(--gold);box-shadow:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.paper{background:var(--paper);color:var(--ink);padding:1.4em 1.8em;border-radius:6px;max-width:34em;line-height:1.6;box-shadow:0 10px 30px #000a}
+.row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
+.chip{background:var(--paper);color:var(--ink);border:3px solid transparent;border-radius:8px;padding:.5em .8em;cursor:pointer;font:600 .95em Lora,serif}
+.chip.s{border-color:var(--coral)}.chip i{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:.4em;vertical-align:-.1em}
+#hud{position:absolute;top:2%;left:2%;right:2%;display:none;justify-content:space-between;pointer-events:none;font-weight:600}
+#hud.on{display:flex}#hud>*{background:#06151fcc;border:2px solid var(--gold);border-radius:20px;padding:.2em .9em;pointer-events:auto}
+#hud button{color:var(--paper);font:inherit;cursor:pointer}
+#dlg{position:absolute;left:3%;right:3%;bottom:3%;background:var(--paper);color:var(--ink);border-left:.6em solid var(--coral);border-radius:8px;padding:1em 1.2em;display:none;line-height:1.5;z-index:5}
+#dlg.on{display:block}#dlg .row{margin-top:.7em;justify-content:flex-start}#dlg small{opacity:.6}
+#pad,#act{position:absolute;bottom:4%;display:none;z-index:4}
+@media (pointer:coarse){#pad,#act{display:block}}
+#pad{left:4%;width:7em;height:7em;border-radius:50%;background:#ffffff22;border:2px solid #ffffff66}
+#pad b{position:absolute;left:50%;top:50%;width:3em;height:3em;margin:-1.5em;border-radius:50%;background:#ffffff99}
+#act{right:4%;width:5em;height:5em;border-radius:50%;background:var(--gold);color:var(--ink);font:600 1.3em Lora;border:0}
+</style>
+</head>
+<body>
+<!-- ============ EDIT DI SINI ============ -->
+<script>
+const CONFIG={
+  facePlayer:"ot_face_player", faceComp:"ot_face_comp", // foto dari halaman Pilih Kru
+  finalPage:"one-treasure-final.html",
+  companions:[["Boa Niken","#16121c","#8a3fa8"],["Namiken","#ee8a2c","#2fa7c4"],["Viviken","#4aa3e8","#e9b94a"],["Shirahoshiken","#f58fb5","#5ec8d8"],["Robinken","#1a1a22","#6b3fa0"],["Rebeccaken","#d9503f","#c9a24a"]],
+  letter:"Kamu menemukan separuh peta menuju harta karun legendaris bernama ONE TREASURE. Peta ini robek menjadi 15 fragmen yang tersebar di lima wilayah. Kumpulkan semuanya, dan peti terakhir akan terbuka. [Ganti dengan suratmu sendiri]",
+  islands:[
+    {id:"rb",name:"Rainy Bay",x:170,y:430,r:80,c:"#6fb3a0"},{id:"ci",name:"Cat Island",x:360,y:210,r:80,c:"#9fc46a"},
+    {id:"ff",name:"Formadiksi Fort",x:600,y:400,r:80,c:"#c9a46a"},{id:"ph",name:"Pret Harbor",x:790,y:190,r:75,c:"#d98f6a"},
+    {id:"ma",name:"Memory Archipelago",x:470,y:520,r:55,c:"#8ab0d9"}],
+  // type: collect (kumpulkan n benda) | find (cari 1 benda tersembunyi) | talk (pilihan dialog). Tambah quest = tambah baris.
+  quests:[
+    ["rb","Tutorial Pelabuhan","collect",2,"Kumpulkan dua kilau di pantai.","[PLACEHOLDER kenangan awal]"],
+    ["rb","Singing in the Rain","talk",0,"Ada lagu yang sering kalian nyanyikan saat hujan.","Kita sering pergi bersama saat hujan sambil menyanyikan lagu “Hujan” dari Utopia."],
+    ["rb","Raindrop Search","collect",3,"Tetesan hujan menyimpan kilau. Cari tiga.","[PLACEHOLDER foto hujan]"],
+    ["ci","The Black Cat","find",1,"Seekor kucing hitam bersembunyi di pulau ini.","Seekor kucing hitam datang ke hidup kita di hari motor hitam itu dijual."],
+    ["ci","The Orange Cat","talk",0,"Besoknya ada tamu baru yang berwarna jingga.","Keesokan harinya, kucing oren menyusul setelah pulang dari Mubes Formadiksi."],
+    ["ci","Paw Prints","collect",3,"Ikuti jejak kaki kecil.","[PLACEHOLDER kenangan kucing]"],
+    ["ff","The Crew","collect",3,"Kumpulkan tiga lencana kru.","Kita sama-sama memimpin Formadiksi. [Konfirmasi jabatan masing-masing]"],
+    ["ff","Mubes Showdown","talk",0,"Rapat besar menanti di aula.","[PLACEHOLDER kenangan Mubes]"],
+    ["ff","How Well Do You Know Us?","talk",0,"Jawab pertanyaan tentang kalian.","[PLACEHOLDER kuis]"],
+    ["ph","Pret Breaks Down","collect",3,"Suku cadang berserakan di dermaga.","Di minggu-minggu awal kita, motor Pret mengalami kerusakan."],
+    ["ph","Dinner at Home","talk",0,"Malam itu berakhir di meja makan.","Malam itu berakhir makan bersama ibu, ayah, kakak, dan adik di rumah."],
+    ["ph","Scattered Map","find",1,"Satu serpihan peta terselip di pelabuhan.","[PLACEHOLDER kenangan]"],
+    ["ma","[Judul quest 13]","collect",3,"[Clue]","[PLACEHOLDER]"],["ma","[Judul quest 14]","find",1,"[Clue]","[PLACEHOLDER]"],["ma","[Judul quest 15]","talk",0,"[Clue]","[PLACEHOLDER]"]],
+  talkChoices:[["Aku ingat itu.","Pendamping tersenyum. “Aku juga.”"],["Ceritakan lagi.","“Nanti, setelah kita sampai di peti.”"],["Itu hari yang bagus.","“Hari yang sangat bagus.”"]]
+};
+</script>
+<!-- ======================================= -->
+<div id="w">
+  <canvas id="g" width="960" height="600"></canvas>
+  <div id="hud"><span id="fr">Fragmen 0/15</span><span id="loc"></span><button id="snd" aria-label="Suara">🔊</button></div>
+  <div id="dlg"></div>
+  <div id="pad"><b></b></div><button id="act" aria-label="Interaksi">E</button>
+
+  <div class="ov on" id="menu">
+    <h1>ONE TREASURE</h1>
+    <div style="opacity:.9">Every Adventure Leads to the Treasure of Us.</div>
+    <div class="row" style="flex-direction:column;align-items:center">
+      <button class="btn" id="bStart">Start Adventure</button>
+      <button class="btn g" id="bCont">Continue Game</button>
+      <button class="btn g" id="bHow">How to Play</button>
+      <button class="btn g" id="bReset">Reset Progress</button>
+    </div>
+  </div>
+  <div class="ov" id="letter"><div class="paper"><h2 style="color:#8a3b1e;font-size:2em">Surat dalam botol</h2><p id="lt"></p></div><button class="btn" id="bLt">Lanjut</button></div>
+  <div class="ov" id="sel"><h2>Pilih Pendamping</h2><div class="row" id="chips"></div><div id="selNote" style="max-width:32em;opacity:.9"></div><button class="btn" id="bSel" disabled>Select Companion</button></div>
+  <div class="ov" id="rew"><div class="paper"><h2 style="color:#8a3b1e">Quest Completed!</h2><p><b id="rt"></b></p><p id="rm"></p><p id="rc" style="font-style:italic"></p><p>Fragmen peta +1 ✦</p></div><button class="btn" id="bRew">Continue Adventure</button></div>
+  <div class="ov" id="how"><div class="paper"><h2 style="color:#8a3b1e;font-size:2em">Cara bermain</h2><p>Gerak: WASD atau panah (HP: joystick).<br>Interaksi: E atau Space (HP: tombol E).<br>Pause/keluar pulau: Esc.<br>Berlayar di peta, tekan E dekat pulau untuk mendarat, lalu bicara dengan pendamping dan selesaikan quest.</p></div><button class="btn" id="bHowX">Mengerti</button></div>
+  <div class="ov" id="fin"><h2>Peti Terakhir</h2><p>15 fragmen terkumpul. Saatnya membuka harta karun.</p><a class="btn" href="" id="bFin" style="text-decoration:none;text-align:center">Buka Peti</a><button class="btn g" id="bFinX">Kembali</button></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),cv=$("#g"),cx=cv.getContext("2d"),W=960,H=600;
+const C=CONFIG,Q=C.quests.map((q,i)=>({id:"q"+(i+1),isl:q[0],title:q[1],type:q[2],n:q[3],clue:q[4],mem:q[5]}));
+const ST={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S={scene:"menu",comp:0,done:[],x:170,y:330,island:null,got:{},snd:true};
+let keys={},vx=0,vy=0,t=0,dlgOpen=false,near=null,faceP=null,faceC=null,items=[],ent=[];
+function img(k){const d=ST.get(k);if(!d)return null;const i=new Image();i.src=d;return i}
+function save(){ST.set("ot_game",JSON.stringify({comp:S.comp,done:S.done}))}
+function load(){try{const d=JSON.parse(ST.get("ot_game")||"null");if(d){S.comp=d.comp||0;S.done=d.done||[]}return !!d}catch(e){return false}}
+const isDone=id=>S.done.includes(id),islQ=i=>Q.filter(q=>q.isl===i),islDone=i=>islQ(i).every(q=>isDone(q.id));
+const order=C.islands.map(i=>i.id),unlocked=i=>{const k=order.indexOf(i);return k===0||islDone(order[k-1])};
+const curQ=i=>islQ(i).find(q=>!isDone(q.id));
+function beep(f=660,d=.12){if(!S.snd)return;try{const a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.2,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.start();o.stop(a.currentTime+d)}catch(e){}}
+function show(id){document.querySelectorAll(".ov").forEach(o=>o.classList.toggle("on",o.id===id));}
+
+/* ---------- menu & flow ---------- */
+function toMenu(){S.scene="menu";show("menu");$("#hud").classList.remove("on");$("#bCont").disabled=!ST.get("ot_game")}
+$("#bStart").onclick=()=>{S.done=[];$("#lt").textContent=C.letter;show("letter")};
+$("#bLt").onclick=()=>{show("sel")};
+$("#bCont").onclick=()=>{if(load())startMap()};
+$("#bHow").onclick=()=>show("how");$("#bHowX").onclick=()=>show("menu");
+$("#bReset").onclick=()=>{if(confirm("Hapus semua progres?")){ST.del("ot_game");S.done=[];toMenu()}};
+C.companions.forEach((c,i)=>{const b=document.createElement("button");b.className="chip";b.innerHTML=`<i style="background:${c[2]}"></i>${c[0]}`;b.onclick=()=>{S.comp=i;document.querySelectorAll(".chip").forEach((x,k)=>x.classList.toggle("s",k===i));$("#bSel").disabled=false;beep(880)};$("#chips").appendChild(b)});
+$("#selNote").innerHTML=ST.get(C.facePlayer)?"Wajahmu dari halaman Pilih Kru akan dipakai.":'Belum ada foto wajah. <a href="one-treasure-character-select.html" style="color:var(--gold)">Ambil foto dulu di halaman Pilih Kru</a>, atau lanjut dengan wajah polos.';
+$("#bSel").onclick=()=>{save();startMap()};
+function startMap(){faceP=img(C.facePlayer);faceC=img(C.faceComp);S.scene="map";S.x=170;S.y=330;show("");$("#hud").classList.add("on");upd()}
+function upd(){$("#fr").textContent=`Fragmen ${S.done.length}/15`;$("#loc").textContent=S.scene==="map"?"Peta Dunia":C.islands.find(i=>i.id===S.island).name;$("#snd").textContent=S.snd?"🔊":"🔇"}
+$("#snd").onclick=()=>{S.snd=!S.snd;upd()};
+$("#bFinX").onclick=()=>show("");
+
+/* ---------- dialog ---------- */
+let dq=[],dcb=null;
+function say(lines,cb){dq=[].concat(lines);dcb=cb;nextLine()}
+function nextLine(){const d=$("#dlg");if(!dq.length){d.classList.remove("on");dlgOpen=false;const c=dcb;dcb=null;c&&c();return}dlgOpen=true;d.innerHTML=dq.shift()+"<br><small>E / Space / ketuk untuk lanjut</small>";d.classList.add("on");beep(520,.05)}
+function ask(text,opts,cb){dlgOpen=true;dq=[];const d=$("#dlg");d.innerHTML=text+'<div class="row"></div>';opts.forEach((o,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=o[0];b.onclick=e=>{e.stopPropagation();d.classList.remove("on");dlgOpen=false;say(o[1],cb)};d.lastChild.appendChild(b)});d.classList.add("on")}
+$("#dlg").onclick=()=>{if(!$("#dlg .row"))nextLine()};
+const cname=()=>C.companions[S.comp][0];
+
+/* ---------- island ---------- */
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function enter(id){S.island=id;S.scene="island";S.x=480;S.y=520;S.got={};buildIsland();upd();const q=curQ(id);
+  say(q?[`${cname()}: Kita tiba di ${C.islands.find(i=>i.id===id).name}.`,`${cname()}: ${q.title}. ${q.clue}`]:[`${cname()}: Pulau ini sudah selesai. Waktunya berlayar lagi.`])}
+function buildIsland(){const q=curQ(S.island);items=[];if(!q)return;const r=rnd(q.id.slice(1)*977+7);
+  if(q.type!=="talk")for(let i=0;i<q.n;i++)items.push({x:120+r()*720,y:150+r()*300,got:false,hid:q.type==="find"})}
+function leave(){const i=C.islands.find(i=>i.id===S.island);S.scene="map";S.x=i.x;S.y=i.y+i.r+20;S.island=null;dlgOpen=false;$("#dlg").classList.remove("on");upd()}
+function complete(q){S.done.push(q.id);save();beep(784,.3);setTimeout(()=>beep(1047,.4),180);
+  $("#rt").textContent=q.title;$("#rm").textContent=q.mem;$("#rc").textContent=`${cname()}: Satu kenangan lagi kita temukan. Tapi perjalanan kita masih panjang.`;upd();show("rew")}
+$("#bRew").onclick=()=>{show("");if(S.done.length>=15){$("#bFin").href=C.finalPage;show("fin");return}const q=curQ(S.island);if(!q){say(`${cname()}: Pulau ini selesai! Pulau berikutnya sudah terbuka.`,leave)}else{buildIsland();say(`${cname()}: Berikutnya: ${q.title}. ${q.clue}`)}};
+
+/* ---------- interact ---------- */
+function interact(){if(dlgOpen){if(!$("#dlg .row"))nextLine();return}
+  if(S.scene==="map"){const i=near;if(!i)return;if(i.id==="x"){$("#bFin").href=C.finalPage;show("fin");return}if(!unlocked(i.id)){say("Pulau ini masih terkunci. Selesaikan pulau sebelumnya dulu.");return}enter(i.id);return}
+  if(S.scene==="island"){const q=curQ(S.island);
+    for(const it of items)if(!it.got&&Math.hypot(S.x-it.x,S.y-it.y)<45){it.got=true;beep(900,.1);if(items.every(i=>i.got))complete(q);return}
+    if(Math.hypot(S.x-480,S.y-190)<70){if(!q){say(`${cname()}: Pulau ini sudah selesai.`);return}
+      if(q.type==="talk")ask(`${cname()}: ${q.clue} Bagaimana menurutmu?`,C.talkChoices,()=>complete(q));
+      else say(`${cname()}: ${q.clue} (${items.filter(i=>i.got).length}/${items.length})`)}}}
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(["e"," ","enter"].includes(e.key.toLowerCase())){e.preventDefault();interact()}
+  if(e.key==="Escape"){if(S.scene==="island"&&!dlgOpen)leave();else if(S.scene!=="menu"){toMenu()}}});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
+$("#act").onclick=interact;
+const pad=$("#pad");function pv(e){const r=pad.getBoundingClientRect(),p=e.touches[0],dx=(p.clientX-r.left-r.width/2)/(r.width/2),dy=(p.clientY-r.top-r.height/2)/(r.height/2),m=Math.hypot(dx,dy)||1,k=Math.min(1,m);vx=dx/m*k;vy=dy/m*k;pad.firstChild.style.transform=`translate(${vx*40}%,${vy*40}%)`}
+pad.addEventListener("touchstart",e=>{e.preventDefault();pv(e)},{passive:false});pad.addEventListener("touchmove",e=>{e.preventDefault();pv(e)},{passive:false});
+pad.addEventListener("touchend",()=>{vx=vy=0;pad.firstChild.style.transform=""});
+
+/* ---------- draw ---------- */
+function person(x,y,o){cx.fillStyle="#0004";cx.beginPath();cx.ellipse(x,y+22,14,5,0,0,7);cx.fill();
+  cx.fillStyle=o.cloth;cx.fillRect(x-11,y-4,22,22);cx.fillStyle="#2b4a7a";cx.fillRect(x-9,y+16,7,8);cx.fillRect(x+2,y+16,7,8);
+  if(!o.pirate){cx.fillStyle=o.hair;cx.beginPath();cx.arc(x,y-14,15,Math.PI,0);cx.fillRect(x-15,y-14,5,24);cx.fillRect(x+10,y-14,5,24);cx.fill()}
+  cx.save();cx.beginPath();cx.arc(x,y-12,12,0,7);cx.clip();cx.fillStyle="#f2c9a0";cx.fillRect(x-12,y-24,24,24);
+  if(o.face&&o.face.complete&&o.face.naturalWidth)cx.drawImage(o.face,x-12,y-24,24,24);else{cx.fillStyle="#2b170a";cx.fillRect(x-6,y-14,3,3);cx.fillRect(x+3,y-14,3,3);cx.fillRect(x-4,y-6,8,2)}cx.restore();
+  cx.strokeStyle="#2b170a";cx.lineWidth=2;cx.beginPath();cx.arc(x,y-12,12,0,7);cx.stroke();
+  if(o.pirate){cx.fillStyle="#e9c34f";cx.beginPath();cx.ellipse(x,y-22,22,5,0,0,7);cx.fill();cx.beginPath();cx.arc(x,y-23,12,Math.PI,0);cx.fill();cx.fillStyle="#d9503f";cx.fillRect(x-12,y-25,24,3)}}
+function sea(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1d6f9c");g.addColorStop(1,"#0b3d5c");cx.fillStyle=g;cx.fillRect(0,0,W,H);cx.strokeStyle="#ffffff30";cx.lineWidth=2;
+  for(let r=0;r<12;r++){cx.beginPath();for(let x=0;x<=W;x+=20)cx.lineTo(x,r*52+20+Math.sin(x/40+t/30+r)*5);cx.stroke()}}
+function drawMap(){sea();near=null;
+  C.islands.forEach(i=>{const lk=!unlocked(i.id);cx.fillStyle=lk?"#5a6a72":i.c;cx.strokeStyle="#f3e2b8";cx.lineWidth=6;cx.beginPath();cx.ellipse(i.x,i.y,i.r,i.r*.7,0,0,7);cx.fill();cx.stroke();
+    cx.fillStyle="#fff";cx.font="600 17px Lora";cx.textAlign="center";cx.fillText((lk?"🔒 ":"")+i.name,i.x,i.y+i.r*.7+24);
+    const d=islDone(i.id);const n=islQ(i.id).filter(q=>isDone(q.id)).length;cx.fillText(d?"✓ selesai":n+"/"+islQ(i.id).length,i.x,i.y+5);
+    if(Math.hypot(S.x-i.x,(S.y-i.y)*1.4)<i.r+35)near=i});
+  const fin={id:"x",x:860,y:480};cx.fillStyle=S.done.length>=15?"#e8b54a":"#5a6a72";cx.font="30px serif";cx.textAlign="center";cx.fillText(S.done.length>=15?"🏝️":"🔒",fin.x,fin.y);cx.font="600 15px Lora";cx.fillStyle="#fff";cx.fillText("Final Island",fin.x,fin.y+28);
+  if(S.done.length>=15&&Math.hypot(S.x-fin.x,S.y-fin.y)<60){near=fin}
+  cx.font="40px serif";cx.save();cx.translate(S.x,S.y+Math.sin(t/12)*2);cx.fillText("⛵",0,12);cx.restore();
+  if(near){cx.fillStyle="#000a";cx.fillRect(S.x-70,S.y-58,140,24);cx.fillStyle="#fff";cx.font="600 14px Lora";cx.fillText("E: mendarat",S.x,S.y-41)}}
+function drawIsland(){cx.fillStyle="#1d6f9c";cx.fillRect(0,0,W,H);const i=C.islands.find(i=>i.id===S.island);
+  cx.fillStyle="#e9cf93";cx.beginPath();cx.ellipse(480,320,450,285,0,0,7);cx.fill();cx.fillStyle=i.c;cx.beginPath();cx.ellipse(480,300,400,235,0,0,7);cx.fill();
+  const r=rnd(42);cx.font="34px serif";cx.textAlign="center";for(let k=0;k<9;k++)cx.fillText(k%3?"🌴":"🌿",90+r()*780,120+r()*320);
+  items.forEach(it=>{if(it.got)return;const a=.5+.5*Math.sin(t/10);cx.globalAlpha=it.hid?.25+.15*a:1;cx.font="28px serif";cx.fillText(it.hid?"🐾":"✦",it.x,it.y+8);cx.globalAlpha=1});
+  person(480,190,{cloth:C.companions[S.comp][2],hair:C.companions[S.comp][1],face:faceC});
+  cx.fillStyle="#fff";cx.font="600 13px Lora";cx.fillText(cname(),480,150);
+  cx.fillStyle="#fffa";cx.font="600 14px Lora";cx.fillText("Esc: berlayar lagi",480,H-10);
+  person(S.x,S.y,{pirate:true,cloth:"#d9503f",face:faceP})}
+function loop(){t++;
+  if(S.scene==="map"||S.scene==="island"){let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+vx,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+vy;
+    if(!dlgOpen&&(dx||dy)){const m=Math.max(1,Math.hypot(dx,dy));const sp=S.scene==="map"?3.2:2.8;S.x=Math.max(20,Math.min(W-20,S.x+dx/m*sp));S.y=Math.max(30,Math.min(H-20,S.y+dy/m*sp))}
+    if(S.scene==="map")drawMap();else{drawIsland();if(S.y>H-24&&!dlgOpen)leave()}}
+  else{sea()}
+  requestAnimationFrame(loop)}
+toMenu();loop();
+</script>
+</body>
+</html>
