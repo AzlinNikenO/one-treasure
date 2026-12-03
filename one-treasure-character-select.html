@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE TREASURE: Pilih Kru</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0b2a3f;--deep:#06151f;--paper:#f3e2b8;--ink:#3a2a14;--gold:#e8b54a;--coral:#d9503f;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% 120%,#14486b,var(--sea) 55%,var(--deep)) fixed;color:var(--paper);font-family:Lora,Georgia,serif;min-height:100%}
+main{max-width:980px;margin:0 auto;padding:22px 16px 90px}
+h1,h2{font-family:'Pirata One',Georgia,serif;font-weight:400;letter-spacing:.03em;margin:0;color:var(--gold)}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);text-align:center}
+h2{font-size:1.7rem;margin-bottom:6px}
+.lead{text-align:center;max-width:46ch;margin:6px auto 26px;opacity:.9}
+.panel{background:#06151fb0;border:2px solid #e8b54a55;border-radius:10px;padding:18px;margin-bottom:22px}
+.row{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+.stagebox{width:170px;height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#2b7fa8,#1d5f86 70%,#e9cf93 70%);border-radius:8px;border:3px solid var(--gold);overflow:hidden;flex:none}
+.stagebox svg{width:150px;height:200px;animation:idle 1.6s ease-in-out infinite}
+@keyframes idle{50%{transform:translateY(-5px)}}
+.ctrl{flex:1;min-width:230px;display:flex;flex-direction:column;gap:10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 .95rem Lora,serif;background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:.7rem 1.1rem;cursor:pointer;box-shadow:0 4px 0 #9a6f1c}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6f1c}
+.btn.ghost{background:transparent;color:var(--paper);border:2px solid var(--gold);box-shadow:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.chk{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.note{font-size:.88rem;opacity:.8;margin:0;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{background:var(--paper);color:var(--ink);border-radius:8px;padding:12px;text-align:center;cursor:pointer;border:4px solid transparent;transition:transform .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
+.card:hover{transform:translateY(-4px)}
+.card.sel{border-color:var(--coral);box-shadow:0 0 0 3px var(--gold)}
+.card svg{width:96px;height:128px}
+.card b{font:400 1.35rem 'Pirata One',serif;color:#8a3b1e}
+.card small{font-size:.82rem;line-height:1.4}
+.card em{font-size:.84rem;color:#5b4a2a;margin-top:4px}
+.dlg{background:var(--paper);color:var(--ink);border-radius:8px;padding:14px 16px;margin-top:16px;border-left:8px solid var(--coral);display:none;line-height:1.55}
+.dlg.on{display:block}
+#ready{display:none;text-align:center}
+#ready.on{display:block}
+#duo{display:flex;justify-content:center;gap:10px;margin:10px 0}
+#duo svg{width:120px;height:160px;animation:idle 1.6s ease-in-out infinite}
+#duo svg+svg{animation-delay:-.6s}
+#cam{position:fixed;inset:0;background:#000e;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#cam.on{display:flex}
+.vwrap{position:relative;width:min(80vw,340px);aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid var(--gold);background:#000}
+.vwrap video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:#000c;padding:9px 16px;border-radius:20px;font-size:.9rem;z-index:70;display:none;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){.stagebox svg,#duo svg{animation:none}}
+</style>
+</head>
+<body>
+<!-- ============ EDIT DI SINI ============ -->
+<script>
+const CONFIG = {
+  faceSource: { player: "camera", companion: "preset" }, // "camera" = difoto saat main; "preset" = pakai file foto yang kamu siapkan
+  companionFaceFile: "assets/images/characters/wajah-pendamping.webp",
+  pixelStyle: true, // wajah dibuat bergaya pixel supaya menyatu dengan game
+  companions: [
+    {id:"boaniken", name:"Boa Niken", trait:"Anggun, percaya diri, sesekali dramatis", hair:"#16121c", cloth:"#8a3fa8", acc:"crown", intro:"[Ganti dengan dialog perkenalan dari kamu]"},
+    {id:"namiken", name:"Namiken", trait:"Cerdas, usil, suka bercanda soal uang", hair:"#ee8a2c", cloth:"#2fa7c4", acc:"none", intro:"[Ganti dengan dialog perkenalan dari kamu]"},
+    {id:"viviken", name:"Viviken", trait:"Lembut, setia, tenang", hair:"#4aa3e8", cloth:"#e9b94a", acc:"band", intro:"[Ganti dengan dialog perkenalan dari kamu]"},
+    {id:"shirahoshiken", name:"Shirahoshiken", trait:"Manis, penakut tapi tulus", hair:"#f58fb5", cloth:"#5ec8d8", acc:"tiara", intro:"[Ganti dengan dialog perkenalan dari kamu]"},
+    {id:"robinken", name:"Robinken", trait:"Kalem, misterius, humor tipis", hair:"#1a1a22", cloth:"#6b3fa0", acc:"hat", intro:"[Ganti dengan dialog perkenalan dari kamu]"},
+    {id:"rebeccaken", name:"Rebeccaken", trait:"Tegas, pemberani, malu-malu", hair:"#d9503f", cloth:"#c9a24a", acc:"band", intro:"[Ganti dengan dialog perkenalan dari kamu]"}
+  ]
+};
+</script>
+<!-- ======================================= -->
+<main>
+  <h1>ONE TREASURE</h1>
+  <p class="lead">Sebelum berlayar, siapkan wajah sang Kapten dan pilih satu kru pendamping.</p>
+
+  <section class="panel" aria-labelledby="t1">
+    <h2 id="t1">Wajah Kapten</h2>
+    <div class="row">
+      <div class="stagebox" id="stPlayer"></div>
+      <div class="ctrl">
+        <p class="note" id="pNote"></p>
+        <div class="btns">
+          <button class="btn" id="pCam">Ambil foto</button>
+          <button class="btn ghost" id="pUp">Unggah foto</button>
+          <button class="btn ghost" id="pDel">Hapus foto</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="pix"> Gaya pixel</label>
+        <p class="note">Foto hanya disimpan di perangkat ini dan tidak dikirim ke mana pun.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="t2">
+    <h2 id="t2">Pilih Pendamping</h2>
+    <p class="note" id="cNote" style="margin-bottom:14px"></p>
+    <div class="cards" id="cards"></div>
+    <div class="dlg" id="dlg"></div>
+    <div class="btns" style="margin-top:14px">
+      <button class="btn" id="go" disabled>Select Companion</button>
+      <button class="btn ghost" id="cCam" style="display:none">Foto wajah pendamping</button>
+      <button class="btn ghost" id="cUp" style="display:none">Unggah wajah pendamping</button>
+    </div>
+  </section>
+
+  <section class="panel" id="ready">
+    <h2>Kru siap berlayar</h2>
+    <div id="duo"></div>
+    <p class="note" id="rTxt"></p>
+    <div class="btns" style="justify-content:center;margin-top:12px"><button class="btn ghost" id="again">Ubah pilihan</button></div>
+  </section>
+</main>
+
+<div id="cam">
+  <div class="vwrap"><video id="v" autoplay playsinline muted></video></div>
+  <p class="note">Posisikan wajah di tengah lingkaran.</p>
+  <div class="btns"><button class="btn" id="snap">Jepret</button><button class="btn ghost" id="cancel">Batal</button></div>
+</div>
+<input type="file" id="file" accept="image/*" capture="user" hidden>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const S={player:null,comp:null,chosen:null,pixel:CONFIG.pixelStyle,target:"player"};
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3400)}
+
+/* ---------- sprite ---------- */
+let uid=0;
+function sprite(o){ // o: {face, skin, hair, cloth, acc, pirate}
+  const id="c"+(++uid),skin=o.skin||"#f2c9a0";
+  const face=o.face?`<clipPath id="${id}"><circle cx="60" cy="62" r="23"/></clipPath><image href="${o.face}" x="37" y="39" width="46" height="46" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:
+   `<circle cx="60" cy="62" r="23" fill="${skin}"/><circle cx="52" cy="62" r="2.6" fill="#2b170a"/><circle cx="68" cy="62" r="2.6" fill="#2b170a"/><path d="M52 71q8 6 16 0" stroke="#2b170a" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const ring=`<circle cx="60" cy="62" r="23" fill="none" stroke="#2b170a" stroke-width="2.5"/>`;
+  let back="",top="";
+  if(o.pirate){top=`<ellipse cx="60" cy="42" rx="42" ry="10" fill="#e9c34f" stroke="#8a6a1c" stroke-width="2.5"/><path d="M34 42Q34 14 60 14Q86 14 86 42Z" fill="#f1d36a" stroke="#8a6a1c" stroke-width="2.5"/><rect x="34" y="34" width="52" height="7" fill="#d9503f"/>`}
+  else{back=`<path d="M34 60Q34 28 60 28Q86 28 86 60L88 108L32 108Z" fill="${o.hair}"/>`;
+    top=`<path d="M36 58Q38 32 60 32Q82 32 84 58Q70 44 60 46Q48 44 36 58Z" fill="${o.hair}"/>`;
+    if(o.acc==="crown")top+=`<path d="M42 34l6-14 6 9 6-12 6 12 6-9 6 14z" fill="#e8b54a" stroke="#8a6a1c" stroke-width="2"/>`;
+    if(o.acc==="tiara")top+=`<path d="M46 36Q60 24 74 36" stroke="#9fe3ef" stroke-width="4" fill="none"/><circle cx="60" cy="28" r="4" fill="#fff"/>`;
+    if(o.acc==="band")top+=`<rect x="36" y="38" width="48" height="5" rx="2" fill="${o.cloth}"/>`;
+    if(o.acc==="hat")top+=`<ellipse cx="60" cy="36" rx="34" ry="6" fill="#3a2a4a"/><path d="M42 36Q42 18 60 18Q78 18 78 36Z" fill="#3a2a4a"/>`}
+  const body=o.pirate?`<path d="M36 90Q60 84 84 90L90 140H30Z" fill="#d9503f" stroke="#2b170a" stroke-width="2.5"/><path d="M60 88v50" stroke="#2b170a" stroke-width="2.5"/><rect x="40" y="138" width="14" height="18" fill="#2b4a7a"/><rect x="66" y="138" width="14" height="18" fill="#2b4a7a"/>`:
+   `<path d="M36 90Q60 84 84 90L94 148H26Z" fill="${o.cloth}" stroke="#2b170a" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 120 160" role="img" aria-label="Karakter">${back}${body}${face}${ring}${top}</svg>`}
+
+/* ---------- face processing ---------- */
+function toFace(img){ // crop persegi tengah, opsional pixelate
+  const s=Math.min(img.videoWidth||img.naturalWidth||img.width,img.videoHeight||img.naturalHeight||img.height);
+  const w=img.videoWidth||img.naturalWidth||img.width,h=img.videoHeight||img.naturalHeight||img.height;
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  x.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,128,128);return c.toDataURL("image/jpeg",.85)}
+function pixelate(url,cb){if(!S.pixel)return cb(url);const im=new Image();im.onload=()=>{const t=document.createElement("canvas");t.width=t.height=24;t.getContext("2d").drawImage(im,0,0,24,24);
+  const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");x.imageSmoothingEnabled=false;x.drawImage(t,0,0,128,128);cb(c.toDataURL("image/png"))};im.src=url}
+function setFace(which,raw){S[which+"Raw"]=raw;store.set("ot_face_"+which,raw);pixelate(raw,u=>{S[which]=u;render()})}
+
+/* ---------- camera ---------- */
+let stream=null;
+async function openCam(which){S.target=which;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Kamera tidak didukung di browser ini. Pakai Unggah foto, atau buka lewat Chrome atau Safari.");return $("#file").click()}
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});$("#v").srcObject=stream;$("#cam").classList.add("on")}
+  catch(e){toast("Kamera tidak bisa dibuka ("+(e.name==="NotAllowedError"?"izin ditolak":"tidak tersedia")+"). Silakan pakai Unggah foto.")}}
+function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("#cam").classList.remove("on")}
+$("#snap").onclick=()=>{const v=$("#v");const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
+  const w=v.videoWidth,h=v.videoHeight,s=Math.min(w,h);x.translate(128,0);x.scale(-1,1);x.drawImage(v,(w-s)/2,(h-s)/2,s,s,0,0,128,128);
+  setFace(S.target,c.toDataURL("image/jpeg",.85));closeCam();toast("Foto tersimpan di perangkat ini.")};
+$("#cancel").onclick=closeCam;
+addEventListener("keydown",e=>{if(e.key==="Escape")closeCam()});
+$("#file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{setFace(S.target,toFace(im));toast("Foto dipakai.")};im.onerror=()=>toast("File itu bukan gambar yang bisa dibaca.");im.src=r.result};r.readAsDataURL(f)};
+function upload(which){S.target=which;$("#file").click()}
+
+/* ---------- UI ---------- */
+function cardsInit(){const box=$("#cards");CONFIG.companions.forEach(c=>{const b=document.createElement("div");b.className="card";b.tabIndex=0;b.dataset.id=c.id;b.setAttribute("role","button");
+  b.onclick=()=>pick(c.id);b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(c.id)}};box.appendChild(b)})}
+function pick(id){S.chosen=id;render();const c=CONFIG.companions.find(x=>x.id===id);const d=$("#dlg");d.textContent=c.name+": "+c.intro;d.classList.add("on");$("#go").disabled=false}
+function companionOf(id){return CONFIG.companions.find(x=>x.id===id)}
+function render(){
+  $("#stPlayer").innerHTML=sprite({pirate:true,face:S.player});
+  $("#pNote").textContent=S.player?"Wajahmu sudah terpasang di topi jerami. Bisa diulang kapan saja.":"Belum ada foto. Karakter memakai wajah polos sampai kamu mengambil foto.";
+  $("#pDel").disabled=!S.player;$("#pix").checked=S.pixel;
+  document.querySelectorAll(".card").forEach(b=>{const c=companionOf(b.dataset.id);b.classList.toggle("sel",S.chosen===c.id);
+    b.innerHTML=sprite({hair:c.hair,cloth:c.cloth,acc:c.acc,face:S.comp})+`<b>${c.name}</b><small>${c.trait}</small>`+(S.chosen===c.id?"<em>Terpilih</em>":"")});
+  const src=CONFIG.faceSource.companion;
+  $("#cNote").textContent=S.comp?"Wajah pendamping sudah terpasang di semua pilihan.":(src==="preset"?"Wajah pendamping dibaca dari file yang kamu siapkan. Belum ada file, jadi sementara memakai wajah polos.":"Pendamping belum punya wajah. Ambil foto wajah di bawah.");
+  $("#cCam").style.display=$("#cUp").style.display=(src==="camera"||!S.comp)?"inline-block":"none";
+}
+$("#pCam").onclick=()=>openCam("player");$("#pUp").onclick=()=>upload("player");
+$("#pDel").onclick=()=>{S.player=S.playerRaw=null;store.set("ot_face_player",null);render();toast("Foto dihapus.")};
+$("#cCam").onclick=()=>openCam("comp");$("#cUp").onclick=()=>upload("comp");
+$("#pix").onchange=e=>{S.pixel=e.target.checked;["player","comp"].forEach(w=>{if(S[w+"Raw"])pixelate(S[w+"Raw"],u=>{S[w]=u;render()})})};
+$("#go").onclick=()=>{const c=companionOf(S.chosen);store.set("ot_companion",c.id);
+  $("#duo").innerHTML=sprite({pirate:true,face:S.player})+sprite({hair:c.hair,cloth:c.cloth,acc:c.acc,face:S.comp});
+  $("#rTxt").textContent="Kapten dan "+c.name+" siap. Di game penuh, tombol ini membuka peta dunia.";$("#ready").classList.add("on");$("#ready").scrollIntoView({behavior:"smooth"})};
+$("#again").onclick=()=>{$("#ready").classList.remove("on");scrollTo({top:0,behavior:"smooth"})};
+
+/* ---------- init ---------- */
+cardsInit();
+const sp=store.get("ot_face_player");if(sp)setFace("player",sp);
+const sc=store.get("ot_face_comp");
+if(CONFIG.faceSource.companion==="preset"){const im=new Image();im.onload=()=>setFace("comp",toFace(im));im.src=CONFIG.companionFaceFile}
+else if(sc)setFace("comp",sc);
+const sid=store.get("ot_companion");if(sid&&companionOf(sid)){S.chosen=sid}
+render();if(S.chosen)pick(S.chosen);
+</script>
+</body>
+</html>
