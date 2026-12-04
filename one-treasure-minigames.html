@@ -74,7 +74,7 @@ const CONFIG={
 <!-- ======================================= -->
 <main id="m"></main><div class="toast" id="toast"></div>
 <script>
-const C=CONFIG,$=s=>document.querySelector(s);
+const C=CONFIG,$=s=>document.querySelector(s),P=new URLSearchParams(location.search);
 const ST={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
@@ -108,10 +108,10 @@ const G={
     st.o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(k===st.a){b.className="btn r";i++;setTimeout(()=>i>=c.steps.length?win():s(),700)}else{b.className="btn w";toast("Bukan di situ. Baca clue-nya lagi.")}};o.append(b)});d.append(o);box.append(d)}s()}
 };
 function hub(){const m=$("#m");m.innerHTML="";m.append(E("h1",null,"Mini Game"),E("p","lead","Enam permainan untuk membuka kenangan."));const g=E("div","hub"),d=done();
-  Object.keys(G).forEach(k=>{const c=C[k],b=E("button","gc"+(d[k]?" d":""),`<b>${esc(c.title)}</b><small>${d[k]?"✓ Selesai":"Belum dimainkan"}</small>`);b.onclick=()=>play(k);g.append(b)});m.append(g,E("p","note","Hasil tiap permainan tersimpan di perangkat ini."))}
+  Object.keys(G).forEach(k=>{const c=C[k],b=E("button","gc"+(d[k]?" d":""),`<b>${esc(c.title)}</b><small>${d[k]?"✓ Selesai":"Belum dimainkan"}</small>`);b.onclick=()=>play(k);g.append(b)});m.append(g,E("p","note",'Hasil tiap permainan tersimpan di perangkat ini. <a href="one-treasure-game.html" style="color:var(--gold)">← Ke game utama</a>'))}
 function play(k){const m=$("#m"),c=C[k];m.innerHTML="";const top=E("div","top"),back=E("button","btn g","← Kembali");back.onclick=hub;top.append(E("h2",null,esc(c.title)),back);const p=E("div","panel"),box=E("div");p.append(box);m.append(top,p);
-  G[k](box,c,()=>{mark(k);box.append(E("div","win",`<h2 style="color:#8a3b1e">Selesai! ✦</h2><p>${esc(c.reward)}</p>`));const r=E("button","btn","Kembali ke daftar");r.onclick=hub;box.lastChild.append(r);toast("Mini game selesai ✦")})}
-hub();
+  G[k](box,c,()=>{mark(k);box.append(E("div","win",`<h2 style="color:#8a3b1e">Selesai! ✦</h2><p>${esc(c.reward)}</p>`));const r=E("button","btn","Kembali ke daftar");r.onclick=hub;box.lastChild.append(r);const qq=P.get("quest");if(qq){const a=E("a","btn","Kembali ke petualangan");a.href="one-treasure-game.html?done="+encodeURIComponent(qq);a.style.cssText="text-decoration:none;display:inline-block;margin-left:8px";box.lastChild.append(a)}toast("Mini game selesai ✦")})}
+P.get("play")&&G[P.get("play")]?play(P.get("play")):hub();
 </script>
 </body>
 </html>

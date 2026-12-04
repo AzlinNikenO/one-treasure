@@ -18,7 +18,7 @@ h1,h2{font-family:'Pirata One',Georgia,serif;font-weight:400;letter-spacing:.03e
 .btn{font:600 1rem Lora,serif;background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:.8rem 1.4rem;cursor:pointer;box-shadow:0 4px 0 #9a6f1c}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6f1c}
 .btn.ghost{background:transparent;color:var(--paper);border:2px solid var(--gold);box-shadow:none}
-:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+a.btn{text-decoration:none;display:inline-block}:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
 #hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;z-index:50;display:flex;gap:8px}
 #hud button{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);background:#0b2a3fcc;color:var(--paper);font-size:1.1rem;cursor:pointer}
 /* chest */
@@ -165,6 +165,7 @@ const CONFIG = {
     <button class="btn" data-go="s-wall">Read Our Memories Again</button>
     <button class="btn ghost" id="bWish">Open Our Future Wishes</button>
     <button class="btn ghost" id="bAgain">Play Again</button>
+    <a class="btn ghost" href="one-treasure-game.html">Return to Main Menu</a>
   </div>
 </section>
 
@@ -250,7 +251,7 @@ addEventListener("keydown",e=>{if(!$("#s-book").classList.contains("on"))return;
 
 /* ---------- ending ---------- */
 function finish(){$("#closing").textContent=CONFIG.closing;confetti(200);chime()}
-$("#bWish").onclick=()=>{let w=[];try{w=JSON.parse(localStorage.getItem("ot_wishes")||"[]")}catch(e){}
+$("#bWish").onclick=()=>{location.href="one-treasure-memories.html";return;let w=[];try{w=JSON.parse(localStorage.getItem("ot_wishes")||"[]")}catch(e){}
   toast(w.length?"Wish pertamamu: "+w[0].text:"Wish Jar masih kosong. Fitur ini dibuat di tahap berikutnya.")};
 $("#bAgain").onclick=()=>{location.hash="";location.reload()};
 </script>

@@ -17,7 +17,7 @@ h1,h2{font-family:'Pirata One',serif;font-weight:400;margin:0;color:var(--gold)}
 h1{font-size:4.2em}h2{font-size:2.4em}
 .btn{font:600 1.1em Lora,serif;background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:.7em 1.3em;cursor:pointer;box-shadow:0 4px 0 #9a6f1c;min-width:11em}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6f1c}.btn.g{background:transparent;color:var(--paper);border:2px solid var(--gold);box-shadow:none}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn[disabled]{opacity:.4;cursor:not-allowed}a.btn{text-decoration:none;display:inline-block;text-align:center}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .paper{background:var(--paper);color:var(--ink);padding:1.4em 1.8em;border-radius:6px;max-width:34em;line-height:1.6;box-shadow:0 10px 30px #000a}
 .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
@@ -47,20 +47,20 @@ const CONFIG={
     {id:"rb",name:"Rainy Bay",x:170,y:430,r:80,c:"#6fb3a0"},{id:"ci",name:"Cat Island",x:360,y:210,r:80,c:"#9fc46a"},
     {id:"ff",name:"Formadiksi Fort",x:600,y:400,r:80,c:"#c9a46a"},{id:"ph",name:"Pret Harbor",x:790,y:190,r:75,c:"#d98f6a"},
     {id:"ma",name:"Memory Archipelago",x:470,y:520,r:55,c:"#8ab0d9"}],
-  // type: collect (kumpulkan n benda) | find (cari 1 benda tersembunyi) | talk (pilihan dialog). Tambah quest = tambah baris.
+  // type: collect (kumpulkan n benda) | find (cari 1 benda) | talk (pilihan dialog) | mini (membuka mini game: isi kolom ke-4 dengan hidden/match/puzzle/quiz/timeline/hunt). Tambah quest = tambah baris.
   quests:[
     ["rb","Tutorial Pelabuhan","collect",2,"Kumpulkan dua kilau di pantai.","[PLACEHOLDER kenangan awal]"],
     ["rb","Singing in the Rain","talk",0,"Ada lagu yang sering kalian nyanyikan saat hujan.","Kita sering pergi bersama saat hujan sambil menyanyikan lagu “Hujan” dari Utopia."],
-    ["rb","Raindrop Search","collect",3,"Tetesan hujan menyimpan kilau. Cari tiga.","[PLACEHOLDER foto hujan]"],
+    ["rb","Raindrop Search","mini","hidden","Tetesan hujan menyimpan kilau. Cari semuanya.","[PLACEHOLDER foto hujan]"],
     ["ci","The Black Cat","find",1,"Seekor kucing hitam bersembunyi di pulau ini.","Seekor kucing hitam datang ke hidup kita di hari motor hitam itu dijual."],
     ["ci","The Orange Cat","talk",0,"Besoknya ada tamu baru yang berwarna jingga.","Keesokan harinya, kucing oren menyusul setelah pulang dari Mubes Formadiksi."],
-    ["ci","Paw Prints","collect",3,"Ikuti jejak kaki kecil.","[PLACEHOLDER kenangan kucing]"],
-    ["ff","The Crew","collect",3,"Kumpulkan tiga lencana kru.","Kita sama-sama memimpin Formadiksi. [Konfirmasi jabatan masing-masing]"],
+    ["ci","Paw Prints","mini","match","Ikuti jejak kaki kecil.","[PLACEHOLDER kenangan kucing]"],
+    ["ff","The Crew","mini","puzzle","Susun peta lencana kru.","Kita sama-sama memimpin Formadiksi. [Konfirmasi jabatan masing-masing]"],
     ["ff","Mubes Showdown","talk",0,"Rapat besar menanti di aula.","[PLACEHOLDER kenangan Mubes]"],
-    ["ff","How Well Do You Know Us?","talk",0,"Jawab pertanyaan tentang kalian.","[PLACEHOLDER kuis]"],
-    ["ph","Pret Breaks Down","collect",3,"Suku cadang berserakan di dermaga.","Di minggu-minggu awal kita, motor Pret mengalami kerusakan."],
+    ["ff","How Well Do You Know Us?","mini","quiz","Jawab pertanyaan tentang kalian.","[PLACEHOLDER kuis]"],
+    ["ph","Pret Breaks Down","mini","timeline","Urutkan kejadian hari itu.","Di minggu-minggu awal kita, motor Pret mengalami kerusakan."],
     ["ph","Dinner at Home","talk",0,"Malam itu berakhir di meja makan.","Malam itu berakhir makan bersama ibu, ayah, kakak, dan adik di rumah."],
-    ["ph","Scattered Map","find",1,"Satu serpihan peta terselip di pelabuhan.","[PLACEHOLDER kenangan]"],
+    ["ph","Scattered Map","mini","hunt","Ikuti clue menuju serpihan peta.","[PLACEHOLDER kenangan]"],
     ["ma","[Judul quest 13]","collect",3,"[Clue]","[PLACEHOLDER]"],["ma","[Judul quest 14]","find",1,"[Clue]","[PLACEHOLDER]"],["ma","[Judul quest 15]","talk",0,"[Clue]","[PLACEHOLDER]"]],
   talkChoices:[["Aku ingat itu.","Pendamping tersenyum. “Aku juga.”"],["Ceritakan lagi.","“Nanti, setelah kita sampai di peti.”"],["Itu hari yang bagus.","“Hari yang sangat bagus.”"]]
 };
@@ -79,12 +79,12 @@ const CONFIG={
       <button class="btn" id="bStart">Start Adventure</button>
       <button class="btn g" id="bCont">Continue Game</button>
       <button class="btn g" id="bHow">How to Play</button>
-      <button class="btn g" id="bReset">Reset Progress</button>
+      <a class="btn g" href="one-treasure-memories.html">Ruang Kenangan</a><a class="btn g" href="one-treasure-minigames.html">Mini Game</a><button class="btn g" id="bReset">Reset Progress</button>
     </div>
   </div>
   <div class="ov" id="letter"><div class="paper"><h2 style="color:#8a3b1e;font-size:2em">Surat dalam botol</h2><p id="lt"></p></div><button class="btn" id="bLt">Lanjut</button></div>
   <div class="ov" id="sel"><h2>Pilih Pendamping</h2><div class="row" id="chips"></div><div id="selNote" style="max-width:32em;opacity:.9"></div><button class="btn" id="bSel" disabled>Select Companion</button></div>
-  <div class="ov" id="rew"><div class="paper"><h2 style="color:#8a3b1e">Quest Completed!</h2><p><b id="rt"></b></p><p id="rm"></p><p id="rc" style="font-style:italic"></p><p>Fragmen peta +1 ✦</p></div><button class="btn" id="bRew">Continue Adventure</button></div>
+  <div class="ov" id="rew"><div class="paper"><h2 style="color:#8a3b1e">Quest Completed!</h2><p><b id="rt"></b></p><p id="rm"></p><p id="rc" style="font-style:italic"></p><p>Fragmen peta +1 ✦</p></div><button class="btn" id="bRew">Continue Adventure</button><a class="btn g" href="one-treasure-memories.html">Lihat di Ruang Kenangan</a></div>
   <div class="ov" id="how"><div class="paper"><h2 style="color:#8a3b1e;font-size:2em">Cara bermain</h2><p>Gerak: WASD atau panah (HP: joystick).<br>Interaksi: E atau Space (HP: tombol E).<br>Pause/keluar pulau: Esc.<br>Berlayar di peta, tekan E dekat pulau untuk mendarat, lalu bicara dengan pendamping dan selesaikan quest.</p></div><button class="btn" id="bHowX">Mengerti</button></div>
   <div class="ov" id="fin"><h2>Peti Terakhir</h2><p>15 fragmen terkumpul. Saatnya membuka harta karun.</p><a class="btn" href="" id="bFin" style="text-decoration:none;text-align:center">Buka Peti</a><button class="btn g" id="bFinX">Kembali</button></div>
 </div>
@@ -132,7 +132,7 @@ function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function enter(id){S.island=id;S.scene="island";S.x=480;S.y=520;S.got={};buildIsland();upd();const q=curQ(id);
   say(q?[`${cname()}: Kita tiba di ${C.islands.find(i=>i.id===id).name}.`,`${cname()}: ${q.title}. ${q.clue}`]:[`${cname()}: Pulau ini sudah selesai. Waktunya berlayar lagi.`])}
 function buildIsland(){const q=curQ(S.island);items=[];if(!q)return;const r=rnd(q.id.slice(1)*977+7);
-  if(q.type!=="talk")for(let i=0;i<q.n;i++)items.push({x:120+r()*720,y:150+r()*300,got:false,hid:q.type==="find"})}
+  if(q.type==="collect"||q.type==="find")for(let i=0;i<q.n;i++)items.push({x:120+r()*720,y:150+r()*300,got:false,hid:q.type==="find"})}
 function leave(){const i=C.islands.find(i=>i.id===S.island);S.scene="map";S.x=i.x;S.y=i.y+i.r+20;S.island=null;dlgOpen=false;$("#dlg").classList.remove("on");upd()}
 function complete(q){S.done.push(q.id);save();beep(784,.3);setTimeout(()=>beep(1047,.4),180);
   $("#rt").textContent=q.title;$("#rm").textContent=q.mem;$("#rc").textContent=`${cname()}: Satu kenangan lagi kita temukan. Tapi perjalanan kita masih panjang.`;upd();show("rew")}
@@ -144,7 +144,7 @@ function interact(){if(dlgOpen){if(!$("#dlg .row"))nextLine();return}
   if(S.scene==="island"){const q=curQ(S.island);
     for(const it of items)if(!it.got&&Math.hypot(S.x-it.x,S.y-it.y)<45){it.got=true;beep(900,.1);if(items.every(i=>i.got))complete(q);return}
     if(Math.hypot(S.x-480,S.y-190)<70){if(!q){say(`${cname()}: Pulau ini sudah selesai.`);return}
-      if(q.type==="talk")ask(`${cname()}: ${q.clue} Bagaimana menurutmu?`,C.talkChoices,()=>complete(q));
+      if(q.type==="mini")say([`${cname()}: ${q.clue}`,"Ayo mainkan tantangannya!"],()=>{save();location.href="one-treasure-minigames.html?play="+q.n+"&quest="+q.id});else if(q.type==="talk")ask(`${cname()}: ${q.clue} Bagaimana menurutmu?`,C.talkChoices,()=>complete(q));
       else say(`${cname()}: ${q.clue} (${items.filter(i=>i.got).length}/${items.length})`)}}}
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=1;if(["e"," ","enter"].includes(e.key.toLowerCase())){e.preventDefault();interact()}
   if(e.key==="Escape"){if(S.scene==="island"&&!dlgOpen)leave();else if(S.scene!=="menu"){toMenu()}}});
@@ -188,6 +188,7 @@ function loop(){t++;
   else{sea()}
   requestAnimationFrame(loop)}
 toMenu();loop();
+(function(){const p=new URLSearchParams(location.search).get("done");if(!p||!load())return;const q=Q.find(x=>x.id===p);if(!q)return;startMap();S.island=q.isl;S.scene="island";S.x=480;S.y=520;buildIsland();upd();if(!isDone(q.id))complete(q);history.replaceState(null,"",location.pathname)})();
 </script>
 </body>
 </html>
