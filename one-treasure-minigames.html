@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ONE TREASURE: Mini Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0b2a3f;--deep:#06151f;--paper:#f3e2b8;--ink:#3a2a14;--gold:#e8b54a;--coral:#d9503f;--ok:#4fae6a;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:radial-gradient(ellipse at 50% 120%,#14486b,var(--sea) 55%,var(--deep)) fixed;color:var(--paper);font-family:Lora,Georgia,serif;min-height:100vh}
+main{max-width:720px;margin:0 auto;padding:20px 14px 80px}
+h1,h2{font-family:'Pirata One',serif;font-weight:400;margin:0;color:var(--gold)}h1{font-size:clamp(2rem,7vw,3rem);text-align:center}h2{font-size:1.8rem}
+.lead{text-align:center;opacity:.9;margin:4px 0 18px}
+.btn{font:600 .95rem Lora,serif;background:var(--gold);color:var(--ink);border:0;border-radius:6px;padding:.65rem 1.1rem;cursor:pointer;box-shadow:0 3px 0 #9a6f1c}.btn:active{transform:translateY(2px)}
+.btn.g{background:transparent;color:var(--paper);border:2px solid var(--gold);box-shadow:none}.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.hub{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gc{background:var(--paper);color:var(--ink);border-radius:8px;padding:14px;cursor:pointer;border:3px solid transparent;text-align:left;font:inherit}
+.gc:hover{border-color:var(--coral)}.gc b{font:400 1.4rem 'Pirata One',serif;color:#8a3b1e;display:block}.gc small{display:block;margin-top:3px}.gc.d{border-color:var(--ok)}
+.panel{background:#06151fb8;border:2px solid #e8b54a55;border-radius:10px;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.note{font-size:.9rem;opacity:.85;margin:6px 0}
+.win{background:var(--paper);color:var(--ink);border-radius:8px;padding:14px;text-align:center;margin-top:12px;animation:pop .5s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+/* puzzle */
+.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:min(92vw,360px);aspect-ratio:1;margin:0 auto}
+.pz button{border:0;border-radius:4px;font:600 1.6rem Lora;color:#fff;text-shadow:0 1px 4px #000;cursor:pointer;background-size:300% 300%}
+.pz .e{background:#0004!important;cursor:default}
+/* hidden */
+.scene{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:linear-gradient(#5fb0d6 55%,#e9cf93 55%);border:3px solid var(--gold);user-select:none}
+.scene span{position:absolute;transform:translate(-50%,-50%);cursor:pointer;line-height:1;transition:transform .2s}
+.scene .f{transform:translate(-50%,-50%) scale(1.6);filter:drop-shadow(0 0 8px gold);pointer-events:none}
+.lst{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lst i{font-style:normal;background:#ffffff18;padding:.2rem .7rem;border-radius:12px;font-size:.9rem}.lst .ok{background:var(--ok);color:#fff;text-decoration:line-through}
+/* match */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.mc{aspect-ratio:3/4;border-radius:8px;border:2px solid var(--gold);background:linear-gradient(135deg,#8a3b1e,#e8b54a);color:var(--ink);font:600 .82rem Lora;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;line-height:1.2}
+.mc.up{background:var(--paper)}.mc.ok{background:#bfe6c8;border-color:var(--ok)}
+/* timeline */
+.tl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.tl li{background:var(--paper);color:var(--ink);padding:.75rem 1rem;border-radius:8px;cursor:pointer;border:3px solid transparent;display:flex;gap:10px;align-items:center}
+.tl li b{background:#8a3b1e;color:#fff;border-radius:50%;width:1.6rem;height:1.6rem;display:flex;align-items:center;justify-content:center;flex:none;font-size:.85rem}
+.tl .s{border-color:var(--coral)}.tl .ok{background:#bfe6c8;border-color:var(--ok)}
+/* quiz + hunt */
+.opts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.opts button{text-align:left}.opts .r{background:var(--ok);color:#fff}.opts .w{background:var(--coral);color:#fff}
+.card{background:var(--paper);color:var(--ink);padding:14px;border-radius:8px;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);background:#000c;padding:9px 16px;border-radius:20px;font-size:.9rem;z-index:70;display:none;max-width:90vw;text-align:center}
+@media (prefers-reduced-motion:reduce){.win{animation:none}}
+</style>
+</head>
+<body>
+<!-- ============ EDIT DI SINI ============ -->
+<script>
+const CONFIG={
+  puzzle:{title:"Puzzle Peta",quest:"q7",image:"assets/images/memories/puzzle.webp",hint:"[Gambar kenangan akan muncul setelah puzzle selesai]",reward:"[Tulis pesan setelah puzzle selesai]"},
+  hidden:{title:"Cari Benda Tersembunyi",quest:"q3",hint:"Temukan semua benda kenangan.",reward:"[Pesan setelah semua ketemu]",
+    items:[{e:"🎵",n:"Lagu",x:15,y:30},{e:"☂️",n:"Payung",x:80,y:25},{e:"🐈‍⬛",n:"Kucing hitam",x:40,y:75},{e:"🐈",n:"Kucing oren",x:68,y:68},{e:"🔑",n:"Kunci",x:90,y:85}]},
+  match:{title:"Cocokkan Kenangan",quest:"q6",reward:"[Pesan setelah semua cocok]",
+    pairs:[["🐈‍⬛","Kucing hitam, hari motor hitam dijual"],["🐈","Kucing oren, sepulang Mubes Formadiksi"],["🏍️","Pret rusak di minggu awal kita"],["🎵","Lagu Hujan dari Utopia"]]},
+  timeline:{title:"Urutkan Waktu",quest:"q10",reward:"[Pesan setelah urutan benar]",
+    note:"Ganti kejadian ini dengan urutan nyata kalian. Urutan di sini = urutan yang benar.",
+    events:["[Kejadian 1: awal kenal]","[Kejadian 2: mulai dekat]","[Kejadian 3: jadian, tanggal 15]","[Kejadian 4: Pret rusak, minggu awal]","[Kejadian 5: makan di rumahnya]"]},
+  quiz:{title:"How Well Do You Know Us?",quest:"q9",pass:3,reward:"[Pesan setelah kuis]",
+    qs:[{q:"Tanggal berapa kami jadian?",o:["5","10","15","25"],a:2},
+        {q:"Kapan ulang tahunnya?",o:["5 April","15 April","5 Mei","15 Mei"],a:0},
+        {q:"Lagu apa yang sering kami nyanyikan saat hujan?",o:["Hujan (Utopia)","[Pilihan salah]","[Pilihan salah]","[Pilihan salah]"],a:0},
+        {q:"[Ganti: pertanyaan keempat]",o:["[Jawaban benar]","[Salah]","[Salah]","[Salah]"],a:0},
+        {q:"[Ganti: pertanyaan kelima]",o:["[Jawaban benar]","[Salah]","[Salah]","[Salah]"],a:0}]},
+  hunt:{title:"Treasure Hunt",quest:"q12",reward:"[Pesan setelah peti kecil ditemukan]",
+    steps:[{clue:"[Clue 1: tempat pertama]",o:["Pantai","Hutan","Gua","Dermaga"],a:0},{clue:"[Clue 2]",o:["Pohon","Batu besar","Perahu","Menara"],a:2},{clue:"[Clue 3: peti kecil di sini]",o:["Kiri","Tengah","Kanan"],a:1}]}
+};
+</script>
+<!-- ======================================= -->
+<main id="m"></main><div class="toast" id="toast"></div>
+<script>
+const C=CONFIG,$=s=>document.querySelector(s);
+const ST={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[m]));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+function done(){try{return JSON.parse(ST.get("ot_mini")||"{}")}catch(e){return{}}}
+function mark(k){const d=done();d[k]=true;ST.set("ot_mini",JSON.stringify(d))}
+const G={
+  puzzle(box,c,win){const N=3,T=N*N;let a=[...Array(T).keys()],ok=false,hasImg=false;
+    const im=new Image();im.onload=()=>{hasImg=true;draw()};im.src=c.image;
+    for(let k=0;k<120;k++){const e=a.indexOf(T-1),r=Math.floor(e/N),q=e%N,n=[];if(r)n.push(e-N);if(r<N-1)n.push(e+N);if(q)n.push(e-1);if(q<N-1)n.push(e+1);const p=n[Math.floor(Math.random()*n.length)];[a[e],a[p]]=[a[p],a[e]]}
+    const g=E("div","pz");box.append(E("p","note",esc(c.hint)),g);
+    function draw(){g.innerHTML="";a.forEach((v,i)=>{const b=E("button",v===T-1&&!ok?"e":"",v===T-1&&!ok?"":(hasImg?"":v+1));b.setAttribute("aria-label","Kepingan "+(v+1));
+      b.style.background=hasImg?`url(${c.image}) ${(v%N)*50}% ${Math.floor(v/N)*50}%/300% 300%`:`hsl(${v*40},55%,42%)`;if(v===T-1&&!ok)b.style.background="";
+      b.onclick=()=>{if(ok)return;const e=a.indexOf(T-1),d=Math.abs(e-i);if((d===N)||(d===1&&Math.floor(e/N)===Math.floor(i/N))){[a[e],a[i]]=[a[i],a[e]];if(a.every((x,k)=>x===k)){ok=true;draw();win()}else draw()}};g.append(b)})}
+    draw()},
+  hidden(box,c,win){const sc=E("div","scene");const l=E("div","lst");let n=0;box.append(E("p","note",esc(c.hint)),sc,l);
+    c.items.forEach(it=>{const t=E("i",null,esc(it.n));l.append(t);const s=E("span",null,it.e);s.style.cssText=`left:${it.x}%;top:${it.y}%;font-size:${1.4+(it.x%3)*.3}rem;opacity:.75`;s.setAttribute("role","button");s.setAttribute("aria-label","Benda tersembunyi");
+      s.onclick=()=>{if(s.classList.contains("f"))return;s.classList.add("f");t.classList.add("ok");if(++n===c.items.length)win()};sc.append(s)});
+    [["🌴",8,60],["🌴",92,55],["🌊",50,50]].forEach(d=>{const x=E("span",null,d[0]);x.style.cssText=`left:${d[1]}%;top:${d[2]}%;font-size:2.4rem;pointer-events:none`;sc.append(x)})},
+  match(box,c,win){const cards=sh(c.pairs.flatMap((p,i)=>[{i,t:p[0]},{i,t:p[1],s:1}]));let open=[],found=0,lock=false;const g=E("div","mg");box.append(E("p","note","Cocokkan gambar dengan ceritanya."),g);
+    cards.forEach(cd=>{const b=E("button","mc","?");b.onclick=()=>{if(lock||b.classList.contains("up")||b.classList.contains("ok"))return;b.classList.add("up");b.textContent=cd.t;if(!cd.s)b.style.fontSize="2rem";open.push([b,cd]);
+      if(open.length===2){lock=true;const[[b1,c1],[b2,c2]]=open;open=[];if(c1.i===c2.i){b1.className=b2.className="mc ok";lock=false;if(++found===c.pairs.length)win()}else setTimeout(()=>{[b1,b2].forEach(x=>{x.className="mc";x.textContent="?";x.style.fontSize=""});lock=false},900)}};g.append(b)})},
+  timeline(box,c,win){let o=sh(c.events.map((e,i)=>({e,i})));if(o.every((x,k)=>x.i===k))o.reverse();let sel=-1,ok=false;const ul=E("ul","tl"),ck=E("button","btn","Cek urutan");const bar=E("div","top");bar.append(ck);box.append(E("p","note",esc(c.note||"")+" Ketuk dua kejadian untuk menukar posisinya."),ul,bar);
+    function draw(chk){ul.innerHTML="";o.forEach((x,k)=>{const li=E("li",sel===k?"s":(chk&&x.i===k?"ok":""),`<b>${k+1}</b>${esc(x.e)}`);li.tabIndex=0;li.onclick=()=>{if(ok)return;if(sel<0)sel=k;else{[o[sel],o[k]]=[o[k],o[sel]];sel=-1}draw()};ul.append(li)})}
+    ck.onclick=()=>{if(o.every((x,k)=>x.i===k)){ok=true;draw(true);win()}else{draw(true);toast("Belum tepat. Yang hijau sudah benar.")}};draw()},
+  quiz(box,c,win){let i=0,sc=0;function q(){box.querySelectorAll(".qb").forEach(x=>x.remove());if(i>=c.qs.length){const w=E("div","card qb",`Skor: ${sc}/${c.qs.length}`);box.append(w);if(sc>=c.pass)win();else{const r=E("button","btn","Coba lagi");r.onclick=()=>{i=0;sc=0;q()};w.append(E("br"),r)}return}
+    const d=E("div","qb");d.append(E("p",null,`<b>${i+1}/${c.qs.length}</b> ${esc(c.qs[i].q)}`));const o=E("div","opts");let locked=false;
+    c.qs[i].o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(locked)return;locked=true;if(k===c.qs[i].a){b.className="btn r";sc++}else{b.className="btn w";o.children[c.qs[i].a].className="btn r"}setTimeout(()=>{i++;q()},900)};o.append(b)});d.append(o);box.append(d)}q()},
+  hunt(box,c,win){let i=0;function s(){box.querySelectorAll(".qb").forEach(x=>x.remove());const st=c.steps[i];const d=E("div","qb");d.append(E("div","card",`<b>Clue ${i+1}/${c.steps.length}</b><br>${esc(st.clue)}`));const o=E("div","opts");
+    st.o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(k===st.a){b.className="btn r";i++;setTimeout(()=>i>=c.steps.length?win():s(),700)}else{b.className="btn w";toast("Bukan di situ. Baca clue-nya lagi.")}};o.append(b)});d.append(o);box.append(d)}s()}
+};
+function hub(){const m=$("#m");m.innerHTML="";m.append(E("h1",null,"Mini Game"),E("p","lead","Enam permainan untuk membuka kenangan."));const g=E("div","hub"),d=done();
+  Object.keys(G).forEach(k=>{const c=C[k],b=E("button","gc"+(d[k]?" d":""),`<b>${esc(c.title)}</b><small>${d[k]?"✓ Selesai":"Belum dimainkan"}</small>`);b.onclick=()=>play(k);g.append(b)});m.append(g,E("p","note","Hasil tiap permainan tersimpan di perangkat ini."))}
+function play(k){const m=$("#m"),c=C[k];m.innerHTML="";const top=E("div","top"),back=E("button","btn g","← Kembali");back.onclick=hub;top.append(E("h2",null,esc(c.title)),back);const p=E("div","panel"),box=E("div");p.append(box);m.append(top,p);
+  G[k](box,c,()=>{mark(k);box.append(E("div","win",`<h2 style="color:#8a3b1e">Selesai! ✦</h2><p>${esc(c.reward)}</p>`));const r=E("button","btn","Kembali ke daftar");r.onclick=hub;box.lastChild.append(r);toast("Mini game selesai ✦")})}
+hub();
+</script>
+</body>
+</html>
