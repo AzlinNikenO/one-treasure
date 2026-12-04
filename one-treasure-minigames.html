@@ -57,16 +57,26 @@ const CONFIG={
   hidden:{title:"Cari Benda Tersembunyi",quest:"q3",hint:"Temukan semua benda kenangan.",reward:"[Pesan setelah semua ketemu]",
     items:[{e:"🎵",n:"Lagu",x:15,y:30},{e:"☂️",n:"Payung",x:80,y:25},{e:"🐈‍⬛",n:"Kucing hitam",x:40,y:75},{e:"🐈",n:"Kucing oren",x:68,y:68},{e:"🔑",n:"Kunci",x:90,y:85}]},
   match:{title:"Cocokkan Kenangan",quest:"q6",reward:"[Pesan setelah semua cocok]",
-    pairs:[["🐈‍⬛","Kucing hitam, hari motor hitam dijual"],["🐈","Kucing oren, sepulang Mubes Formadiksi"],["🏍️","Pret rusak di minggu awal kita"],["🎵","Lagu Hujan dari Utopia"]]},
+    pairs:[["🐈‍⬛","Kucing hitam, hari kamu menemaniku jual motor hitam"],["🐈","Kucing oren, sepulang Mubes Formadiksi"],["🏍️","Pret rusak, aku menjemputmu di minggu awal kita"],["🎵","Lagu Hujan dari Utopia"]]},
   timeline:{title:"Urutkan Waktu",quest:"q10",reward:"[Pesan setelah urutan benar]",
     note:"Ganti kejadian ini dengan urutan nyata kalian. Urutan di sini = urutan yang benar.",
     events:["[Kejadian 1: awal kenal]","[Kejadian 2: mulai dekat]","[Kejadian 3: jadian, tanggal 15]","[Kejadian 4: Pret rusak, minggu awal]","[Kejadian 5: makan di rumahnya]"]},
-  quiz:{title:"How Well Do You Know Us?",quest:"q9",pass:3,reward:"[Pesan setelah kuis]",
-    qs:[{q:"Tanggal berapa kami jadian?",o:["5","10","15","25"],a:2},
+  quiz:{title:"How Well Do You Know Us?",quest:"q9",pass:9,reward:"[Pesan setelah kuis]",
+    // o = pilihan jawaban, a = nomor jawaban benar (mulai 0). Urutan pilihan diacak otomatis. Tambah soal = tambah baris.
+    qs:[{q:"Tanggal berapa kita jadian?",o:["5","10","15","25"],a:2},
         {q:"Kapan ulang tahunnya?",o:["5 April","15 April","5 Mei","15 Mei"],a:0},
-        {q:"Lagu apa yang sering kami nyanyikan saat hujan?",o:["Hujan (Utopia)","[Pilihan salah]","[Pilihan salah]","[Pilihan salah]"],a:0},
-        {q:"[Ganti: pertanyaan keempat]",o:["[Jawaban benar]","[Salah]","[Salah]","[Salah]"],a:0},
-        {q:"[Ganti: pertanyaan kelima]",o:["[Jawaban benar]","[Salah]","[Salah]","[Salah]"],a:0}]},
+        {q:"Dia anak ke berapa di keluarganya?",o:["2","3","4","5"],a:3},
+        {q:"Tiga kata untuk menggambarkan dirinya?",o:["Kalem, pendiam, penyabar","Heboh, ramai, ceria","Cuek, galak, usil","Pemalu, manja, rewel"],a:0},
+        {q:"Biasanya dia bangun jam berapa?",o:["Jam 5","Jam 8","Jam 10","Jam 3"],a:0},
+        {q:"Hal pertama yang dia lakukan setelah bangun?",o:["Minum air putih","Main HP","Mandi","Ngopi"],a:0},
+        {q:"Kalau lagi capek banget, dia ngapain?",o:["Tidur","Makan","Jalan-jalan","Main game"],a:0},
+        {q:"Warna favoritnya?",o:["Navy dan hitam","Pink","Kuning","Hijau muda"],a:0},
+        {q:"Cuaca yang dia suka?",o:["Hujan","Cerah terik","Berangin","Berkabut"],a:0},
+        {q:"Hobi yang paling dia nikmati?",o:["Mengutak-atik otomotif","Memasak","Melukis","Menari"],a:0},
+        {q:"Olahraga favoritnya?",o:["Badminton dan joging","Renang","Basket","Voli"],a:0},
+        {q:"Dia lebih suka gunung atau pantai?",o:["Gunung yang sepi","Pantai yang ramai","Mal","Kafe"],a:0},
+        {q:"Minuman favoritnya?",o:["Teh manis","Kopi hitam","Boba","Soda"],a:0},
+        {q:"Lagu apa yang sering kita nyanyikan saat hujan?",o:["Hujan (Utopia)","[Pilihan salah]","[Pilihan salah]","[Pilihan salah]"],a:0}]},
   hunt:{title:"Treasure Hunt",quest:"q12",reward:"[Pesan setelah peti kecil ditemukan]",
     steps:[{clue:"[Clue 1: tempat pertama]",o:["Pantai","Hutan","Gua","Dermaga"],a:0},{clue:"[Clue 2]",o:["Pohon","Batu besar","Perahu","Menara"],a:2},{clue:"[Clue 3: peti kecil di sini]",o:["Kiri","Tengah","Kanan"],a:1}]}
 };
@@ -101,9 +111,9 @@ const G={
   timeline(box,c,win){let o=sh(c.events.map((e,i)=>({e,i})));if(o.every((x,k)=>x.i===k))o.reverse();let sel=-1,ok=false;const ul=E("ul","tl"),ck=E("button","btn","Cek urutan");const bar=E("div","top");bar.append(ck);box.append(E("p","note",esc(c.note||"")+" Ketuk dua kejadian untuk menukar posisinya."),ul,bar);
     function draw(chk){ul.innerHTML="";o.forEach((x,k)=>{const li=E("li",sel===k?"s":(chk&&x.i===k?"ok":""),`<b>${k+1}</b>${esc(x.e)}`);li.tabIndex=0;li.onclick=()=>{if(ok)return;if(sel<0)sel=k;else{[o[sel],o[k]]=[o[k],o[sel]];sel=-1}draw()};ul.append(li)})}
     ck.onclick=()=>{if(o.every((x,k)=>x.i===k)){ok=true;draw(true);win()}else{draw(true);toast("Belum tepat. Yang hijau sudah benar.")}};draw()},
-  quiz(box,c,win){let i=0,sc=0;function q(){box.querySelectorAll(".qb").forEach(x=>x.remove());if(i>=c.qs.length){const w=E("div","card qb",`Skor: ${sc}/${c.qs.length}`);box.append(w);if(sc>=c.pass)win();else{const r=E("button","btn","Coba lagi");r.onclick=()=>{i=0;sc=0;q()};w.append(E("br"),r)}return}
-    const d=E("div","qb");d.append(E("p",null,`<b>${i+1}/${c.qs.length}</b> ${esc(c.qs[i].q)}`));const o=E("div","opts");let locked=false;
-    c.qs[i].o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(locked)return;locked=true;if(k===c.qs[i].a){b.className="btn r";sc++}else{b.className="btn w";o.children[c.qs[i].a].className="btn r"}setTimeout(()=>{i++;q()},900)};o.append(b)});d.append(o);box.append(d)}q()},
+  quiz(box,c,win){const qs=c.qs.map(x=>{const s=sh(x.o.map((t,k)=>k));return{q:x.q,o:s.map(k=>x.o[k]),a:s.indexOf(x.a)}});let i=0,sc=0;function q(){box.querySelectorAll(".qb").forEach(x=>x.remove());if(i>=qs.length){const w=E("div","card qb",`Skor: ${sc}/${qs.length}`);box.append(w);if(sc>=c.pass)win();else{const r=E("button","btn","Coba lagi");r.onclick=()=>{i=0;sc=0;q()};w.append(E("br"),r)}return}
+    const d=E("div","qb");d.append(E("p",null,`<b>${i+1}/${qs.length}</b> ${esc(qs[i].q)}`));const o=E("div","opts");let locked=false;
+    qs[i].o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(locked)return;locked=true;if(k===qs[i].a){b.className="btn r";sc++}else{b.className="btn w";o.children[qs[i].a].className="btn r"}setTimeout(()=>{i++;q()},900)};o.append(b)});d.append(o);box.append(d)}q()},
   hunt(box,c,win){let i=0;function s(){box.querySelectorAll(".qb").forEach(x=>x.remove());const st=c.steps[i];const d=E("div","qb");d.append(E("div","card",`<b>Clue ${i+1}/${c.steps.length}</b><br>${esc(st.clue)}`));const o=E("div","opts");
     st.o.forEach((t,k)=>{const b=E("button","btn g",esc(t));b.onclick=()=>{if(k===st.a){b.className="btn r";i++;setTimeout(()=>i>=c.steps.length?win():s(),700)}else{b.className="btn w";toast("Bukan di situ. Baca clue-nya lagi.")}};o.append(b)});d.append(o);box.append(d)}s()}
 };
